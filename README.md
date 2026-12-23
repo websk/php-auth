@@ -19,7 +19,7 @@ The package provides:
 - PHP 8.3 or newer;
 - Composer 2;
 - PDO and the `pdo_mysql` extension;
-- a MySQL-compatible database;
+- MySQL 8.0.13+ or a compatible database supporting expression defaults on MEDIUMTEXT;
 - the extensions required by the configured cache, CAPTCHA, and file-storage
   backends.
 

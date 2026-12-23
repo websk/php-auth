@@ -38,10 +38,20 @@ final class MySQLSchemaTest extends TestCase
                 self::fail('Could not read the auth schema dump.');
             }
             foreach (preg_split('/;\s*(?:\R|$)/', $dump) ?: [] as $statement) {
+                if (str_contains($statement, 'auth_comment_backfill_402')) {
+                    $pdo->exec("INSERT INTO users (comment) VALUES (NULL), ('existing')");
+                }
                 if (trim($statement) !== '') {
                     $pdo->exec($statement);
                 }
             }
+
+            self::assertSame('', $this->fetchColumn($pdo, 'SELECT comment FROM users WHERE id=1'));
+            self::assertSame('existing', $this->fetchColumn($pdo, 'SELECT comment FROM users WHERE id=2'));
+            self::assertSame('NO', $this->fetchColumn($pdo,
+                "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='users' AND COLUMN_NAME='comment'"
+            ));
+            $pdo->exec('DELETE FROM users WHERE id IN (1, 2)');
 
             $password_hash = Auth::hashPassword('integration password');
             $confirmation_code = bin2hex(random_bytes(32));
@@ -51,6 +61,7 @@ final class MySQLSchemaTest extends TestCase
             $insert_user->execute(['integration@example.test', $password_hash, 'Integration', $confirmation_code]);
             $user_id = (int) $pdo->lastInsertId();
 
+            self::assertSame('', $this->fetchColumn($pdo, 'SELECT comment FROM users'));
             $session_token = bin2hex(random_bytes(32));
             $insert_session = $pdo->prepare(
                 'INSERT INTO sessions (user_id, session, hostname, timestamp) VALUES (?, ?, ?, ?)'

@@ -9,6 +9,14 @@ diffs and commit history.
 
 ## Unreleased
 
+## 4.0.2 - 2026-12-23
+
+### Fixed
+
+- Normalize existing NULL user comments and default omitted comments to an empty
+  string to match the User model. The MEDIUMTEXT expression default requires
+  MySQL 8.0.13 or a compatible database.
+
 ## 4.0.1 - 2026-10-26
 
 ### Changed
